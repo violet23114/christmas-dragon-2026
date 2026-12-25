@@ -117,11 +117,11 @@ function getPresets() {
     },
     dragon: {
       pos: new THREE.Vector3(
-        dragonWorldPos.x + (portrait ? 0.58 : 0.62),
-        dragonWorldPos.y + 0.24,
-        dragonWorldPos.z + s * (portrait ? 1.55 : 1.28)
+        dragonWorldPos.x + (portrait ? 0.48 : 0.52),
+        dragonWorldPos.y + 0.28,
+        dragonWorldPos.z + s * (portrait ? 1.92 : 1.62)
       ),
-      target: new THREE.Vector3(dragonWorldPos.x - 0.10, dragonWorldPos.y + 0.02, dragonWorldPos.z + s * 0.06),
+      target: new THREE.Vector3(dragonWorldPos.x - 0.14, dragonWorldPos.y + 0.04, dragonWorldPos.z + s * 0.05),
     },
     star: {
       pos: new THREE.Vector3(0.45, 2.28, s * (portrait ? 2.65 : 2.15)),
@@ -172,9 +172,9 @@ try {
   composer.addPass(new RenderPass(scene, camera));
   bloomPass = new UnrealBloomPass(
     new THREE.Vector2(window.innerWidth, window.innerHeight),
-    0.50,
-    0.42,
-    0.85
+    0.36,
+    0.38,
+    0.94
   );
   composer.addPass(bloomPass);
   composer.addPass(new OutputPass());
