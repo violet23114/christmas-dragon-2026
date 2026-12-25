@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#040a16" />
+  <title>圣诞快乐，暴龙 ✨</title>
+  <meta name="description" content="送你一棵带着翡翠小圣诞龙的雪夜圣诞树，手指滑动 360° 欣赏，点点小龙或树顶星星许个愿吧 🎄" />
+  <meta property="og:title" content="圣诞快乐，暴龙 ✨" />
+  <meta property="og:description" content="送你一棵带着翡翠小圣诞龙的雪夜圣诞树，手指滑动 360° 欣赏，点亮星星拆开圣诞祝福 🎄" />
+  <meta property="og:type" content="website" />
+  <style>
+    :root {
+      --gold: #ffd97d;
+      --jade: #6ee7b7;
+      --glass-bg: rgba(9, 18, 36, 0.76);
+      --glass-border: rgba(255, 222, 145, 0.30);
+      --text-main: #fdf8ee;
+      --text-soft: rgba(248, 240, 224, 0.80);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #0c2238 0%, #050b18 65%, #02050d 100%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Serif SC", sans-serif;
+    }
+
+    #canvas-wrap {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* Loading Curtain */
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 42%, #0c263e 0%, #050c1a 68%, #02050e 100%);
+      transition: opacity 0.85s ease, visibility 0.85s ease;
+      padding: 24px;
+      text-align: center;
+    }
+    #loader.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .loader-star {
+      width: 60px;
+      height: 60px;
+      margin-bottom: 18px;
+      animation: starPulse 2.2s ease-in-out infinite;
+      filter: drop-shadow(0 0 18px rgba(110, 231, 183, 0.55)) drop-shadow(0 0 12px rgba(255, 215, 110, 0.65));
+    }
+    @keyframes starPulse {
+      0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.92; }
+      50% { transform: scale(1.12) rotate(12deg); opacity: 1; }
+    }
+    .loader-title {
+      font-size: 18px;
+      font-weight: 500;
+      letter-spacing: 2px;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+    .loader-sub {
+      font-size: 13px;
+      color: var(--text-soft);
+      margin-bottom: 18px;
+      letter-spacing: 0.8px;
+    }
+    .progress-track {
+      width: min(220px, 65vw);
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+    .progress-fill {
+      width: 8%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #34d399, #ffd97d);
+      box-shadow: 0 0 12px rgba(110, 231, 183, 0.6);
+      transition: width 0.25s ease;
+    }
+
+    /* Top Header */
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 15;
+      padding: calc(14px + env(safe-area-inset-top)) 18px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
+    }
+    .brand-eyebrow {
+      font-size: 11px;
+      letter-spacing: 2.6px;
+      text-transform: uppercase;
+      color: rgba(167, 243, 208, 0.86);
+    }
+    .brand-title {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      color: #fffaf0;
+    }
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+    }
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--gold);
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+    }
+    .icon-btn:active { transform: scale(0.92); }
+    .icon-btn.active {
+      background: rgba(14, 34, 48, 0.90);
+      border-color: rgba(110, 231, 183, 0.72);
+      color: #a7f3d0;
+      box-shadow: 0 0 16px rgba(52, 211, 153, 0.32);
+    }
+
+    /* Floating Hint Badge (positioned cleanly above bottom dock) */
+    #hint-pill {
+      position: fixed;
+      left: 50%;
+      bottom: calc(128px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 14;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(8, 17, 34, 0.70);
+      border: 1px solid rgba(110, 231, 183, 0.30);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: rgba(250, 246, 232, 0.92);
+      font-size: 12px;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+    }
+    #hint-pill.faded { opacity: 0; }
+
+    /* Bottom Dock */
+    .bottom-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 15;
+      padding: 10px 14px calc(18px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .dock-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      pointer-events: auto;
+      max-width: 100%;
+    }
+    .pill-btn {
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--text-main);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.18s ease, background 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.38);
+    }
+    .pill-btn:active { transform: scale(0.95); }
+    .pill-btn.primary {
+      background: linear-gradient(135deg, rgba(16, 118, 86, 0.92), rgba(14, 78, 66, 0.94));
+      border-color: rgba(255, 222, 136, 0.72);
+      color: #fff8e4;
+      padding: 10px 18px;
+      box-shadow: 0 6px 24px rgba(16, 130, 92, 0.42), 0 0 18px rgba(255, 214, 112, 0.26);
+      animation: gentleGlow 2.8s ease-in-out infinite;
+    }
+    @keyframes gentleGlow {
+      0%, 100% { box-shadow: 0 6px 22px rgba(16, 120, 88, 0.40), 0 0 14px rgba(255, 214, 112, 0.24); }
+      50% { box-shadow: 0 6px 28px rgba(22, 152, 108, 0.56), 0 0 24px rgba(110, 231, 183, 0.42); }
+    }
+    .pill-btn.active {
+      border-color: rgba(255, 220, 136, 0.86);
+      background: rgba(12, 26, 48, 0.92);
+      color: #ffe394;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.48), 0 0 14px rgba(255, 214, 118, 0.26);
+    }
+
+    /* Blessing & Wish Modal */
+    #wish-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(3, 8, 18, 0.64);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.38s ease, visibility 0.38s ease;
+    }
+    #wish-modal.open {
+      opacity: 1;
+      visibility: visible;
+    }
+    .card {
+      position: relative;
+      width: min(400px, 92vw);
+      max-height: 86vh;
+      overflow-y: auto;
+      border-radius: 24px;
+      padding: 44px 24px 24px;
+      background: linear-gradient(165deg, rgba(14, 34, 52, 0.95) 0%, rgba(10, 18, 36, 0.97) 100%);
+      border: 1px solid rgba(255, 220, 136, 0.44);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 42px rgba(52, 211, 153, 0.16);
+      transform: translateY(20px) scale(0.96);
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      text-align: center;
+    }
+    #wish-modal.open .card {
+      transform: translateY(0) scale(1);
+    }
+    .card-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 224, 150, 0.24);
+      background: rgba(255, 255, 255, 0.07);
+      color: rgba(255, 240, 208, 0.85);
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      letter-spacing: 1.8px;
+      color: #a7f3d0;
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(110, 231, 183, 0.34);
+      margin-bottom: 12px;
+    }
+    .card-title {
+      margin: 0 0 14px;
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      background: linear-gradient(180deg, #fff6da 0%, #f7cb68 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .card-divider {
+      width: 60px;
+      height: 1.5px;
+      margin: 0 auto 16px;
+      background: linear-gradient(90deg, transparent, rgba(110, 231, 183, 0.72), rgba(255, 218, 132, 0.80), transparent);
+    }
+    .card-body {
+      margin: 0 0 18px;
+      font-size: 14.5px;
+      line-height: 1.92;
+      color: rgba(252, 246, 234, 0.93);
+      text-align: left;
+      padding: 0 4px;
+    }
+    .card-body p {
+      margin: 0 0 10px;
+    }
+    .card-sign {
+      text-align: right;
+      font-size: 12.5px;
+      color: rgba(255, 222, 145, 0.86);
+      letter-spacing: 1px;
+      margin-top: 8px;
+    }
+
+    /* Private Wish Box inside Card */
+    .wish-box {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px dashed rgba(110, 231, 183, 0.26);
+      text-align: left;
+    }
+    .wish-label {
+      display: block;
+      font-size: 12.5px;
+      color: var(--gold);
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+    .wish-input-row {
+      display: flex;
+      gap: 8px;
+    }
+    .wish-input {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 224, 150, 0.30);
+      background: rgba(5, 11, 24, 0.74);
+      color: #fffaf0;
+      font-size: 13.5px;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .wish-input::placeholder {
+      color: rgba(235, 228, 214, 0.45);
+    }
+    .wish-input:focus {
+      border-color: rgba(110, 231, 183, 0.75);
+    }
+    .wish-send-btn {
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 222, 138, 0.65);
+      background: linear-gradient(135deg, #d8962c, #f4c85d);
+      color: #241305;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.16s ease;
+    }
+    .wish-send-btn:active { transform: scale(0.95); }
+    .wish-note {
+      margin-top: 6px;
+      font-size: 11px;
+      color: rgba(236, 228, 214, 0.54);
+    }
+
+    /* Floating Toast */
+    #toast {
+      position: fixed;
+      top: calc(74px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-12px);
+      z-index: 45;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(12, 26, 48, 0.90);
+      border: 1px solid rgba(110, 231, 183, 0.55);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #fff6dc;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.48), 0 0 20px rgba(52, 211, 153, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-wrap"></div>
+
+  <!-- Loading Overlay -->
+  <div id="loader">
+    <svg class="loader-star" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="32" cy="32" r="28" stroke="#6ee7b7" stroke-opacity="0.50" stroke-width="1.6"/>
+      <path d="M32 7L38.2 23.6L56 24.4L42 35.4L46.8 52.5L32 42.6L17.2 52.5L22 35.4L8 24.4L25.8 23.6L32 7Z" fill="url(#starGrad)" stroke="#fff2c6" stroke-width="1.2"/>
+      <defs>
+        <linearGradient id="starGrad" x1="32" y1="7" x2="32" y2="53" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#fff4c8"/>
+          <stop offset="1" stop-color="#e5a228"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    <div class="loader-title">正在唤醒暴龙的圣诞小金龙</div>
+    <div class="loader-sub" id="loader-sub">极光雪夜与彩灯准备中…</div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+  </div>
+
+  <!-- Top Bar -->
+  <header class="top-bar">
+    <div class="brand">
+      <span class="brand-eyebrow">Merry Christmas · 2026</span>
+      <span class="brand-title">送给暴龙的圣诞小树 🎄</span>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="btn-music" title="八音盒轻音乐" aria-label="切换八音盒音乐">♪</button>
+      <button class="icon-btn active" id="btn-spin" title="自动旋转" aria-label="切换自动旋转">↻</button>
+    </div>
+  </header>
+
+  <div id="hint-pill">手指滑动 360° 旋转 · 点小金龙或树顶星星拆祝福 ✨</div>
+
+  <div id="toast"></div>
+
+  <!-- Bottom Control Dock -->
+  <nav class="bottom-dock">
+    <div class="dock-row">
+      <button class="pill-btn primary" id="btn-wish">🐉 点亮许愿星 · 拆开暴龙祝福</button>
+    </div>
+    <div class="dock-row">
+      <button class="pill-btn active" data-view="hero">🎄 极光全景</button>
+      <button class="pill-btn" data-view="dragon">🐉 小龙特写</button>
+      <button class="pill-btn" data-view="star">⭐ 仰望许愿星</button>
+    </div>
+  </nav>
+
+  <!-- Blessing & Make-a-Wish Modal (Warm, cheerful, respectful friend tone) -->
+  <div id="wish-modal" role="dialog" aria-modal="true" aria-labelledby="card-title">
+    <div class="card">
+      <button class="card-close" id="btn-close-modal" aria-label="关闭">✕</button>
+      <div class="card-badge">MERRY CHRISTMAS · DRAGON WISH</div>
+      <h2 class="card-title" id="card-title">圣诞快乐，暴龙 🐉✨</h2>
+      <div class="card-divider"></div>
+      <div class="card-body">
+        <p>把这棵雪夜里亮着灯的小圣诞树送给你，顺便在树下给你安了一只戴小圣诞帽、抱许愿珠的翡翠小金龙当专属守护兽。</p>
+        <p>愿新的一年里，你继续又酷又飒、元气满满，遇事披荆斩棘、顺风顺水；也愿你一直被好运和快乐偏爱，烦恼统统退散！</p>
+        <p>平时忙完记得好好歇一歇，对着树顶的星星悄悄许个新年愿望吧 ✨</p>
+        <div class="card-sign">—— 2026.12.25 · 圣诞平安喜乐 ❄️</div>
+      </div>
+
+      <div class="wish-box">
+        <label class="wish-label" for="wish-input">✨ 悄悄写下一个新年愿望，让小龙带着飞向星光</label>
+        <div class="wish-input-row">
+          <input id="wish-input" class="wish-input" type="text" maxlength="60" placeholder="比如：新的一年顺顺利利、暴富暴开心…" />
+          <button id="btn-launch-wish" class="wish-send-btn">放飞 ✨</button>
+        </div>
+        <div class="wish-note">愿望仅留在你的手机里，不会上传到任何服务器</div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
